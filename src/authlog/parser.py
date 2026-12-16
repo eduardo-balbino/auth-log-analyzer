@@ -1,26 +1,35 @@
-eventos = []
+import json
+from pathlib import Path
 
-with open("../../samples/auth.log", "r", encoding="utf-8") as f:
-    conteudo = f.read()
-    divisao_log = conteudo.splitlines()
+log_path = Path(__file__).resolve().parents[2] / "samples" / "auth.log"
+events = []
 
-    for item in divisao_log: 
-        filtro_log = item.split()
+with log_path.open("r", encoding="utf-8") as f:
+    content = f.read()
 
-        if len(filtro_log) < 6:
-            continue
+division_log = content.splitlines()
 
-        evento = {
-            "timestamp": filtro_log[0] + " " + filtro_log[1],
-            "level": filtro_log[2],
-            "event": filtro_log[3],
-            "user": filtro_log[4],
-            "ip": filtro_log[5]
+for item in division_log:
+    filter_log = item.split()
+
+    if len(filter_log) < 6:
+        continue
+    
+    attribute = {
+        "user": filter_log[4],
+        "ip": filter_log[5]
+    }
+ 
+    event = {
+        "timestamp": filter_log[0] + " " + filter_log[1],
+        "level": filter_log[2],
+        "event": filter_log[3],
+        "attributes": {
+            "user": attribute["user"].split("=", 1)[1],
+            "ip": attribute["ip"].split("=", 1)[1],
         } 
+    } 
 
-        eventos.append(evento)
+    events.append(event)
 
-for item in eventos:
-    for chave, valor in item.items():
-        print(f"{chave}: {valor}") 
-    print("-" * 20)
+print(json.dumps(events, indent=2, ensure_ascii=False))
