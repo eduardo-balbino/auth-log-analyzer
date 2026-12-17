@@ -12,22 +12,20 @@ division_log = content.splitlines()
 for item in division_log:
     filter_log = item.split()
 
-    if len(filter_log) < 6:
+    if len(filter_log) < 5:
         continue
-    
-    attribute = {
-        "user": filter_log[4],
-        "ip": filter_log[5]
-    }
  
+    attribute = {}
+    
+    for pair in filter_log[4:]:
+        key, _, value = pair.partition("=")
+        attribute[key] = value
+
     event = {
         "timestamp": filter_log[0] + " " + filter_log[1],
         "level": filter_log[2],
         "event": filter_log[3],
-        "attributes": {
-            "user": attribute["user"].split("=", 1)[1],
-            "ip": attribute["ip"].split("=", 1)[1],
-        } 
+        "attributes": attribute,
     } 
 
     events.append(event)
