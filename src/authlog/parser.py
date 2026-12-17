@@ -9,25 +9,26 @@ with log_path.open("r", encoding="utf-8") as f:
 
 division_log = content.splitlines()
 
-for item in division_log:
-    filter_log = item.split()
+def parse_log(line):
+    filtered_line = line.split()
 
-    if len(filter_log) < 5:
-        continue
- 
     attribute = {}
-    
-    for pair in filter_log[4:]:
+
+    for pair in filtered_line[4:]:
         key, _, value = pair.partition("=")
         attribute[key] = value
 
-    event = {
-        "timestamp": filter_log[0] + " " + filter_log[1],
-        "level": filter_log[2],
-        "event": filter_log[3],
+    struct = {
+        "timestamp": filtered_line[0] + " " + filtered_line[1],
+        "level": filtered_line[2],
+        "event": filtered_line[3],
         "attributes": attribute,
-    } 
+    }
 
+    return struct
+
+for item in division_log:
+    event = parse_log(item)
     events.append(event)
 
 print(json.dumps(events, indent=2, ensure_ascii=False))
