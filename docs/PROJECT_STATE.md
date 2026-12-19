@@ -1,8 +1,9 @@
 # Auth Log Analyzer — Project State
 
-> **Last updated:** 2026-12-08  
+> **Last updated:** 2026-12-19  
 > **Current release:** v0.1 — Reliable Parser  
-> **Status:** Parser development in progress
+> **Status:** Parser development in progress  
+> **Current Work:** Input Validation
 
 ## 1. Project Overview
 
@@ -47,180 +48,164 @@ The parser must eventually:
 
 File: `samples/auth.log`
 
-The current dataset contains 34 synthetic log entries, including:
+The dataset contains 34 synthetic log entries.
 
-| Event category | Examples |
-|---|---|
-| Authentication | LOGIN_SUCCESS, LOGIN_FAILED |
-| File operations | FILE_ACCESS, FILE_DELETE |
-| Network | CONNECTION_ALLOWED, CONNECTION_BLOCKED |
-| Services | SERVICE_RUNNING, SERVICE_UNAVAILABLE |
-| Account operations | LOGOUT, PASSWORD_CHANGE_SUCCESS |
-| Permissions | PERMISSION_DENIED |
+Event categories:
+
+- Authentication: LOGIN_SUCCESS, LOGIN_FAILED.
+- File operations: FILE_ACCESS, FILE_DELETE.
+- Network: CONNECTION_ALLOWED, CONNECTION_BLOCKED.
+- Services: SERVICE_RUNNING, SERVICE_UNAVAILABLE.
+- Account operations: LOGOUT, PASSWORD_CHANGE_SUCCESS.
+- Permissions: PERMISSION_DENIED.
 
 Different events contain different attributes. The parser must not assume every event has `user` or `ip`.
-
-Examples:
-
-**Authentication**
-```text
-2026-12-03 10:15:32 INFO LOGIN_SUCCESS user=edu ip=192.168.1.10
-```
-
-**Network**
-```text
-2026-12-03 08:25:10 INFO CONNECTION_ALLOWED src=192.168.1.10 dst=192.168.1.1 port=443
-```
-
-**File operation**
-```text
-2026-12-03 08:20:11 INFO FILE_ACCESS user=edu ip=192.168.1.10 file=report.pdf
-```
 
 ## 3. Current Code Status
 
 ### Concepts already practiced
 
-- File reading using `with open()`.
+- File reading using `Path.open()`.
 - Reading file contents with `read()`.
 - Separating lines using `splitlines()`.
 - Separating fields using `split()`.
-- Accessing list elements through indexes.
-- Creating dictionaries.
+- Accessing list elements through indexes and slicing.
+- Creating and modifying dictionaries.
 - Iterating through lists using `for`.
 - Conditional statements using `if`.
 - Skipping iterations with `continue`.
 - Adding elements to lists with `append()`.
 - Iterating through dictionary entries using `items()`.
+- Extracting dynamic attributes using `partition("=")`.
+- Creating functions using `def`.
+- Passing parameters.
+- Returning values using `return`.
+- Separating file reading from line interpretation.
 
-### Last shared parser implementation
+### Current parser structure
+
+File: `src/authlog/parser.py`
+
+The last shared implementation follows this structure:
+
+1. Imports JSON and Path.
+2. Locates and reads `samples/auth.log`.
+3. Separates the file into individual lines.
+4. Defines `parse_log(line)`.
+5. Extracts the fixed header fields.
+6. Extracts dynamic attributes.
+7. Builds and returns an event dictionary.
+8. Calls the function for each line.
+9. Stores the returned events in a list.
+10. Displays the results using `json.dumps()`.
+
+### Current event representation
 
 ```python
-eventos = []
-
-with open("../../samples/auth.log", "r", encoding="utf-8") as f:
-    conteudo = f.read()
-    divisao_log = conteudo.splitlines()
-
-    for item in divisao_log:
-        filtro_log = item.split()
-
-        if len(filtro_log) < 6:
-            continue
-
-        evento = {
-            "timestamp": filtro_log[0] + " " + filtro_log[1],
-            "level": filtro_log[2],
-            "event": filtro_log[3],
-            "user": filtro_log[4],
-            "ip": filtro_log[5]
-        }
-
-        eventos.append(evento)
-
-for item in eventos:
-    for chave, valor in item.items():
-        print(f"{chave}: {valor}")
-    print("-" * 20)
+{
+    "timestamp": "2026-12-03 10:15:32",
+    "level": "INFO",
+    "event": "LOGIN_SUCCESS",
+    "attributes": {
+        "user": "edu",
+        "ip": "192.168.1.10"
+    }
+}
 ```
 
 ### Known limitations
 
-- Assumes fixed field positions.
-- Assumes every event contains `user` and `ip`.
-- Does not extract dynamic attributes correctly.
-- The length check does not validate event structure.
-- File reading and event parsing are still coupled.
-- No automated tests yet.
+- Assumes the first four fields always follow the expected structure.
+- Does not validate whether a line contains enough fields.
+- Does not validate malformed `key=value` attributes.
+- Does not explicitly define how invalid lines should be handled.
+- Does not have automated tests.
+- Does not yet use a formal event model.
 
-This implementation is a learning milestone, not a finished parser.
+The parser is functional in its intended basic structure, but reliability is not yet established.
 
-## 4. Immediate Next Task
+## 4. Completed Missions
 
 ### Mission 05 — Dynamic Attributes
+
+**Status: Completed**
+
+Learned and implemented:
+
+- Dynamic attribute extraction.
+- `partition("=")`.
+- Dictionary keys generated from variables.
+- Separation between fixed fields and variable attributes.
+- Integration with the complete log-processing loop.
+
+### Mission 06 — Parsing Functions
+
+**Status: Completed**
+
+Learned and implemented:
+
+- Function declaration with `def`.
+- Parameters.
+- `return`.
+- Reusable parsing logic.
+- Separation between file reading and line interpretation.
+
+The `parse_log(line)` function can receive an individual string without needing to know its original source.
+
+## 5. Current Mission
+
+### Mission 07 — Input Validation
 
 **Folder:** `src/authlog/`  
 **File:** `parser.py`
 
-Learn to extract variable `key=value` fields.
+**Objective:** Make the parser handle malformed or incomplete entries predictably.
 
-Example input:
+Learning objectives:
 
-```text
-user=edu
-```
+- Understand the minimum structure required by a log entry.
+- Validate the number of fields before accessing list indexes.
+- Distinguish valid events from malformed entries.
+- Understand how `return` can communicate that an entry is invalid.
+- Prevent invalid entries from being added to the events list.
+- Introduce basic validation of `key=value` attributes.
 
-Expected conceptual result:
+Implementation sequence:
 
-```python
-{
-    "user": "edu"
-}
-```
+1. Identify the minimum required header fields.
+2. Validate the structure before accessing indexes.
+3. Define how `parse_log()` communicates invalid input.
+4. Adapt the main processing loop to handle invalid results.
+5. Validate individual dynamic attributes.
+6. Test valid and invalid examples.
 
-Another example:
+Do not introduce advanced exception handling, external libraries or classes during this mission.
 
-```text
-src=192.168.1.10 dst=192.168.1.1 port=443
-```
-
-Expected conceptual result:
-
-```python
-{
-    "src": "192.168.1.10",
-    "dst": "192.168.1.1",
-    "port": "443"
-}
-```
-
-### Learning objectives
-
-- Understand `split("=")`.
-- Access the resulting list elements.
-- Insert dynamically extracted keys and values into dictionaries.
-- Distinguish fixed fields from variable attributes.
-
-### Implementation sequence
-
-1. Experiment with a single `key=value` string.
-2. Convert the separated parts into a dictionary entry.
-3. Repeat for multiple attributes.
-4. Apply the concept to one authentication event.
-5. Apply it to one network event.
-6. Only then integrate it into the complete file-processing loop.
-
-Do not introduce functions, classes or external libraries in this mission.
-
-## 5. Planned Parser Evolution
+## 6. Planned Parser Evolution
 
 | Step | Objective | Status |
 |---|---|---|
 | 1 | Read log files | Learned |
 | 2 | Separate lines and fields | Learned |
-| 3 | Build a list of dictionaries | First implementation |
-| 4 | Extract dynamic attributes | Next |
-| 5 | Separate parsing from file reading | Planned |
-| 6 | Introduce basic functions | Planned |
-| 7 | Handle malformed entries | Planned |
+| 3 | Build a list of dictionaries | Implemented |
+| 4 | Extract dynamic attributes | Completed |
+| 5 | Separate parsing from file reading | Completed |
+| 6 | Introduce basic functions | Completed |
+| 7 | Handle malformed entries | In progress |
 | 8 | Establish consistent event representation | Planned |
 | 9 | Add automated tests | Planned |
 
-The sequence can change if a different order better supports learning or produces a more reliable implementation.
+## 7. Learning Profile and Development Methodology
 
-## 6. Learning Profile and Development Methodology
+The learner is at an early stage of Python development. Knowledge of Python must not be assumed beyond concepts already demonstrated.
 
-**IMPORTANT: Preserve this section when continuing the project in another conversation.**
-
-The learner is currently at an early stage of Python development. Python knowledge is limited, and even fundamental concepts such as reading files required initial explanation and experimentation.
-
-The learner has some familiarity with JavaScript and programming fundamentals, but Python-specific knowledge must never be assumed without verification.
+The learner has some familiarity with programming logic and other languages, but Python-specific concepts must be explained before requiring their use.
 
 ### Teaching principles
 
-1. The learner implements independently before receiving complete solutions.
-2. Explain new concepts before requiring their use.
-3. Prefer small, incremental exercises.
+1. The learner implements independently before receiving a complete solution.
+2. Explain new concepts in the context of the actual project code.
+3. Prefer small, incremental modifications to the existing implementation.
 4. Review actual code rather than replacing it unnecessarily.
 5. Explain why an implementation works or fails.
 6. Encourage experimentation and debugging.
@@ -229,27 +214,31 @@ The learner has some familiarity with JavaScript and programming fundamentals, b
 9. Ask conceptual questions when they genuinely help develop engineering reasoning.
 10. Adjust difficulty according to demonstrated understanding.
 
+### Important teaching preference
+
+Exercises should be integrated into the actual `auth.log` extraction and parser implementation whenever possible.
+
+Avoid disconnected exercises that demonstrate concepts without showing where they belong in the project.
+
+The preferred teaching approach is:
+
+- Identify a real problem in the current code.
+- Explain the relevant Python concept.
+- Show where that concept applies.
+- Ask the learner to implement the modification.
+- Review and debug the actual implementation.
+
 ### Important project constraint
 
-**Do not increase implementation complexity merely to satisfy the long-term roadmap.**
+Do not increase implementation complexity merely to satisfy the long-term roadmap.
 
-The learner is still developing fundamental Python skills. Professional quality remains the objective, but professional quality does not require premature abstraction, advanced architecture or unnecessary dependencies.
-
-Introduce concepts only when the current implementation justifies them.
-
-For example:
-
-- Do not introduce classes before the learner understands why a structured event model needs one.
-- Do not introduce Pydantic before understanding basic data structures and validation.
-- Do not introduce external parsing libraries to avoid teaching string manipulation.
-- Do not introduce complex exception handling before understanding basic errors.
-- Do not implement the entire architecture before the parser works reliably.
+Professional quality does not require premature abstraction or unnecessary dependencies.
 
 The learner wants to understand and defend every meaningful technical decision.
 
-## 7. Git and Version Control
+## 8. Git and Version Control
 
-Git should be used throughout development, not only after features are completed.
+Git should be used throughout development.
 
 Recommended commit convention:
 
@@ -259,19 +248,16 @@ Recommended commit convention:
 - `test:` Automated tests.
 - `docs:` Documentation.
 
-Examples:
+Suggested commits for completed work:
 
 ```text
 feat: implement dynamic log attributes
-fix: handle incomplete log entries
-refactor: separate file reading from parsing
-test: add parser unit tests
-docs: document parser behavior
+refactor: separate log parsing into function
 ```
 
-The initial commit was recommended, but its actual completion and remote GitHub synchronization have not been confirmed. Verify repository status before assuming either is complete.
+The actual commit and remote synchronization status must be confirmed before assuming they are complete.
 
-## 8. Long-Term Roadmap
+## 9. Long-Term Roadmap
 
 | Release | Objective |
 |---|---|
@@ -292,26 +278,9 @@ The detection engine must remain deterministic.
 
 AI must not independently confirm attacks, invent evidence, change detection severity or execute system operations.
 
-Preparation for AI integration should happen when the underlying architecture justifies it, not by introducing unnecessary abstractions into the current parser.
-
-## 9. Instructions for the Next Conversation
-
-When this document is provided in a new conversation:
-
-1. Read this document first.
-2. Ask for the current `parser.py` if the latest version is not available.
-3. Preserve the learner's current Python level.
-4. Resume at Mission 05 — Dynamic Attributes.
-5. Do not restart previously completed exercises unnecessarily.
-6. Do not assume the repository or Git state has changed without confirmation.
-7. Continue working incrementally toward v0.1.
-8. Review the actual dataset before making assumptions about supported event formats.
-
-**Immediate next action:** Help the learner understand and implement extraction of `key=value` attributes from a single log entry.
-
 ## 10. Definition of Success
 
-The project will be considered successful not merely when it runs, but when:
+The v0.1 release will be considered successful when:
 
 - The parser handles every event type in the current dataset.
 - Attributes are extracted independently of their position.

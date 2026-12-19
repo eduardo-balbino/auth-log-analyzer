@@ -11,9 +11,8 @@ division_log = content.splitlines()
 
 def parse_log(line):
     filtered_line = line.split()
-
     attribute = {}
-
+ 
     for pair in filtered_line[4:]:
         key, _, value = pair.partition("=")
         attribute[key] = value
