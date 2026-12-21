@@ -57,6 +57,7 @@ def is_valid_attribute(key, value):
 
 
 def parse_log(line):
+
     filtered_line = line.split()
 
     # Reject events with an invalid header.
@@ -114,19 +115,26 @@ def parse_log(line):
     return event
 
 
-def main():
-    # Resolve the sample log file relative to the project structure.
-    log_path = Path(__file__).resolve().parents[2] / "samples" / "auth.log"
+def parse_file(log_path):
+    """Read a log file and parse each line into structured events."""
 
     events = []
 
-    # Read and parse each line independently.
     with log_path.open("r", encoding="utf-8") as file:
         for line in file:
             event = parse_log(line)
 
             if event is not None:
                 events.append(event)
+
+    return events
+
+
+def main():
+    # Resolve the sample log file relative to the project structure.
+    log_path = Path(__file__).resolve().parents[2] / "samples" / "auth.log"
+
+    events = parse_file(log_path)
 
     # Display parsed events as formatted JSON.
     print(json.dumps(events, indent=2, ensure_ascii=False))
