@@ -1,0 +1,15 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "auth-log-analyzer"
+version = "0.2.0.dev0"
+description = "Linux authentication log analysis CLI"
+requires-python = ">=3.10"
+
+[project.scripts]
+authlog = "authlog.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
