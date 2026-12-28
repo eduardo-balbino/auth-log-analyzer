@@ -1,0 +1,2 @@
+[console_scripts]
+authlog = authlog.cli:main

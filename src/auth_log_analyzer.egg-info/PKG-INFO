@@ -1,0 +1,7 @@
+Metadata-Version: 2.4
+Name: auth-log-analyzer
+Version: 0.2.0.dev0
+Summary: Linux authentication log analysis CLI
+Requires-Python: >=3.10
+License-File: LICENSE.md
+Dynamic: license-file
