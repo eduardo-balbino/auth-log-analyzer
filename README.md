@@ -2,7 +2,7 @@
 
 A lightweight Python CLI for parsing synthetic security logs and a subset of traditional Linux authentication logs.
 
-> **Package version:** 0.2.0 · **Status:** Merged into `main`; GitHub Release publication pending verification
+> **Package version:** 0.2.0
 
 ## Requirements
 
