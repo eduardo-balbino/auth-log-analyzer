@@ -2,7 +2,7 @@
 
 A lightweight Python CLI for parsing synthetic security logs and a subset of traditional Linux authentication logs.
 
-> **Version:** 0.2.0 development · **Status:** Release preparation
+> **Package version:** 0.2.0 · **Status:** Merged into `main`; GitHub Release publication pending verification
 
 ## Requirements
 
@@ -14,6 +14,7 @@ A lightweight Python CLI for parsing synthetic security logs and a subset of tra
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
+# For end users with a cloned repository, omit -e: python -m pip install .
 python -m pip install -e .
 authlog --help
 ```
@@ -90,6 +91,8 @@ docs/              project documentation
 ```
 
 ## Roadmap
+
+See [Project State](docs/PROJECT_STATE.md) for validation and release status.
 
 Future work includes deterministic detection rules, persistence, API, AI-assisted triage and dashboard integration. AI is intended to assist analysis, not replace deterministic detection.
 
