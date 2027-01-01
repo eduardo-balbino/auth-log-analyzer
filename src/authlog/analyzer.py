@@ -1,7 +1,8 @@
-"""Analyze log streams using the selected parser."""
+"""Analyze log streams using the selected parser and detection rules."""
 
 from pathlib import Path
 
+from authlog.detection import detect
 from authlog.linux_parser import parse_linux_log
 from authlog.parser import parse_log
 
@@ -10,7 +11,7 @@ PARSERS = {"linux": parse_linux_log, "synthetic": parse_log}
 
 
 def analyze_lines(lines, log_format):
-    """Parse each input line and preserve rejected line numbers and text."""
+    """Parse each input line, preserve rejects, and detect supported patterns."""
     parser = PARSERS[log_format]
     events = []
     rejected_lines = []
@@ -27,14 +28,17 @@ def analyze_lines(lines, log_format):
         else:
             events.append(event)
 
+    alerts = detect(events) if log_format == "linux" else []
     return {
         "format": log_format,
         "summary": {
             "total": total,
             "accepted": len(events),
             "rejected": len(rejected_lines),
+            "alerts": len(alerts),
         },
         "events": events,
+        "alerts": alerts,
         "rejected_lines": rejected_lines,
     }
 
